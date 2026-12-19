@@ -4,71 +4,59 @@ package com.example.slabproofing;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SlabChecker {
 
-    public static List<BlockPos> findPositions(
+    public static boolean isSuitablePosition(
             Level level,
-            BlockPos center,
-            int radius
+            BlockPos target
     ) {
-        List<BlockPos> positions = new ArrayList<>();
+        BlockPos ground = target.below();
 
-        int radiusSquared = radius * radius;
-
-        for (int x = -radius; x <= radius; x++) {
-            for (int y = -radius; y <= radius; y++) {
-                for (int z = -radius; z <= radius; z++) {
-
-                    if (x*x + y*y + z*z > radiusSquared) {
-                        continue;
-                    }
-
-                    BlockPos target = center.offset(x, y, z);
-                    BlockPos ground = target.below();
-
-                    BlockState targetState =
-                            level.getBlockState(target);
-
-                    BlockState groundState =
-                            level.getBlockState(ground);
-
-                    FluidState targetFluid =
-                            level.getFluidState(target);
-
-                    FluidState groundFluid =
-                            level.getFluidState(ground);
-
-                    if (!targetState.isAir()) continue;
-                    if (!targetFluid.isEmpty()) continue;
-                    if (groundState.isAir()) continue;
-                    if (!groundFluid.isEmpty()) continue;
-                    if (groundState.getBlock() == Blocks.WATER) continue;
-
-                    if (groundState.getBlock() instanceof SlabBlock) {
-                        continue;
-                    }
-
-                    if (!groundState.isFaceSturdy(
-                            level,
-                            ground,
-                            Direction.UP
-                    )) {
-                        continue;
-                    }
-
-                    positions.add(target.immutable());
-                }
-            }
+        // Controleer wereldgrenzen
+        if (!level.isInWorldBounds(target)
+                || !level.isInWorldBounds(ground)) {
+            return false;
         }
 
-        return positions;
+        // Controleer of beide chunks geladen zijn
+        if (!level.hasChunkAt(target)
+                || !level.hasChunkAt(ground)) {
+            return false;
+        }
+
+        BlockState targetState = level.getBlockState(target);
+        BlockState groundState = level.getBlockState(ground);
+
+        // Doelpositie moet volledig leeg zijn
+        if (!targetState.isAir()) {
+            return false;
+        }
+
+        // Geen vloeistoffen
+        if (!level.getFluidState(target).isEmpty()
+                || !level.getFluidState(ground).isEmpty()) {
+            return false;
+        }
+
+        // Ondergrond moet bestaan
+        if (groundState.isAir()) {
+            return false;
+        }
+
+        // Bestaande slabs ongemoeid laten
+        if (groundState.getBlock() instanceof SlabBlock) {
+            return false;
+        }
+
+        // Ondergrond moet een stevig bovenvlak hebben
+        return groundState.isFaceSturdy(
+                level,
+                ground,
+                Direction.UP
+        );
     }
+
 }

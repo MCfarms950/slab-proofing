@@ -145,7 +145,8 @@ public class SlabPlacer {
 
             while (scanned < SCAN_BUDGET_PER_TICK
                     && job.placedInBatch < MAX_PLACEMENTS_PER_BATCH
-                    && !job.finished) {
+                    && !job.finished
+                    && !job.exhausted) {
 
                 BlockPos target = job.nextPosition();
 
@@ -213,7 +214,7 @@ public class SlabPlacer {
                 }
             }
 
-            // Alle posities afgewerkt.
+            // Alle posities afgewerkt of geen slabs meer.
             if (job.finished) {
 
                 iterator.remove();
@@ -234,7 +235,7 @@ public class SlabPlacer {
                         Component.literal(
                                 "Slab Proofing voltooid! Totaal geplaatst: "
                                         + job.placedTotal
-                                + " slabs."
+                                        + " slabs."
                         )
                 );
 
@@ -284,6 +285,7 @@ public class SlabPlacer {
         private int cooldown = 0;
 
         private boolean finished = false;
+        private boolean exhausted = false;
 
         private PlacementJob(
                 ServerPlayer player,
@@ -310,7 +312,7 @@ public class SlabPlacer {
          */
         private BlockPos nextPosition() {
 
-            if (finished) {
+            if (finished || exhausted) {
                 return null;
             }
 
@@ -333,7 +335,7 @@ public class SlabPlacer {
                     cursorX++;
 
                     if (cursorX > maxX) {
-                        finished = true;
+                        exhausted = true;
                     }
                 }
             }
@@ -342,7 +344,7 @@ public class SlabPlacer {
         }
 
         private boolean isExhausted() {
-            return finished;
+            return exhausted;
         }
     }
 }

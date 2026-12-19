@@ -1,7 +1,6 @@
 
 package com.example.slabproofing;
 
-import com.mojang.brigadier.Command;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
@@ -17,7 +16,7 @@ public class ModCommands {
             (dispatcher, registryAccess, environment) -> {
                 dispatcher.register(
                     Commands.literal("slabproofing")
-                        .requires(Commands.hasPermission(2))
+                        .requires(source -> true)
                         .executes(context ->
                             SlabPlacer.start(
                                 context.getSource(),

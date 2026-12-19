@@ -1,1 +1,22 @@
-
+{
+  "schemaVersion": 1,
+  "id": "slabproofing",
+  "version": "1.0.0",
+  "name": "Slab Proofing",
+  "description": "Slab Proofing Minecraft mod.",
+  "authors": [
+    "Jeff"
+  ],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.slabproofing.SlabProofingMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "26.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

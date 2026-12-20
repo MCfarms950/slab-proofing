@@ -28,7 +28,7 @@ import java.util.UUID;
 public class SlabPlacer {
 
     private static final int MAX_PLACEMENTS_PER_BATCH = 128;
-    private static final int WAIT_BETWEEN_BATCHES = 10; // ticks
+    private static final int WAIT_BETWEEN_BATCHES = 5; // ticks
     private static final int SCAN_BUDGET_PER_TICK = 16384; // posities
 
     private static final Map<UUID, PlacementJob> ACTIVE_JOBS = new HashMap<>();
@@ -208,7 +208,7 @@ public class SlabPlacer {
             } else {
                 int slot = findSlabSlot(player);
                 if (slot == -1) {
-                    int missing = job.targets.size() - job.index;
+                    int missing = job.targets.size() - job.placedTotal;
                     player.sendSystemMessage(Component.literal(
                             "Missing: " + missing + " slabs"));
                     player.sendSystemMessage(Component.literal(
@@ -235,17 +235,15 @@ public class SlabPlacer {
 
         if (job.index >= job.targets.size()) {
             player.sendSystemMessage(Component.literal(
-                    "Placed: " + job.placedTotal + " Missing: 0"));
+                    "Placed: " + job.placedTotal + " Missing: "
+                            + (job.targets.size() - job.placedTotal)));
             player.sendSystemMessage(Component.literal(
                     "Spawnproofing finished"));
             return true;
         }
 
         // batch vol -> voortgang melden en 10 ticks wachten
-        int remaining = job.targets.size() - job.index;
-        int missing = creative
-                ? 0
-                : Math.max(0, remaining - countSlabs(player));
+        int missing = job.targets.size() - job.placedTotal;
 
         player.sendSystemMessage(Component.literal(
                 "Placed: " + job.placedTotal + " Missing: " + missing));

@@ -1,8 +1,8 @@
 package com.example.slabproofing;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.IntegerArgument;
 
 public class ModCommands {
 
@@ -24,11 +24,11 @@ public class ModCommands {
                                 ctx.getSource())))
                         // /slabproofing <radius>
                         .then(Commands.argument("radius",
-                                IntegerArgumentType.integer(
+                                IntegerArgument.integer(
                                     MIN_RADIUS, MAX_RADIUS))
                             .executes(ctx -> SlabPlacer.start(
                                 ctx.getSource(),
-                                IntegerArgumentType.getInteger(
+                                IntegerArgument.getInteger(
                                     ctx, "radius"))))
                 )
         );

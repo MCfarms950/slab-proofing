@@ -2,8 +2,10 @@ package com.example.slabproofing;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class SlabChecker {
@@ -12,7 +14,7 @@ public class SlabChecker {
      * true = alleen plekken met blocklight 0 (daar kunnen hostile mobs
      * spawnen). false = alle vrije plekken met stevige ondergrond.
      */
-    public static final boolean ONLY_DARK_SPOTS = true;
+    public static final boolean ONLY_DARK_SPOTS = false;
 
     /**
      * @param target  positie waar de slab komt (moet leeg zijn)
@@ -27,9 +29,10 @@ public class SlabChecker {
             return false;
         }
 
-        // 1. doelpositie: lucht, geen vloeistof
+        // 1. doelpositie: lucht of vervangbare vegetatie, geen vloeistof
         BlockState targetState = level.getBlockState(target);
-        if (!targetState.isAir() || !level.getFluidState(target).isEmpty()) {
+        if (!isReplaceable(targetState)
+                || !level.getFluidState(target).isEmpty()) {
             return false;
         }
 
@@ -64,5 +67,20 @@ public class SlabChecker {
         }
 
         return true;
+    }
+
+    /**
+     * Lucht of vegetatie die de slab mag vervangen. Pas dit aan als er
+     * blokken bij horen of juist niet.
+     */
+    private static boolean isReplaceable(BlockState state) {
+        return state.isAir()
+                // alles wat Minecraft zelf als vervangbaar ziet:
+                // gras, ferns, dead bush, vines, sneeuwlaagjes, ...
+                || state.canBeReplaced()
+                || state.is(Blocks.BROWN_MUSHROOM)
+                || state.is(Blocks.RED_MUSHROOM)
+                || state.is(BlockTags.FLOWERS)
+                || state.is(BlockTags.SAPLINGS);
     }
 }
